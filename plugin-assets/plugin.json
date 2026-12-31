@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "better-sidebar",
+  "displayName": "Better Sidebar",
+  "version": "0.1.0",
+  "description": "面向 Antigravity 桌面端的全能开发侧边栏工作台——双模式文件树、CodeMirror 6 就地编辑、Markdown/Mermaid/HTML/JSONL 预览、Git 源代码管理与只读多泳道提交图谱。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Better Sidebar 工作台",
+    "在 Better Sidebar 中查看当前仓库的 Git 提交图谱"
+  ]
+}

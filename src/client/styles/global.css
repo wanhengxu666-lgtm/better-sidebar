@@ -1,0 +1,212 @@
+:root {
+  --bsb-bg: var(--background, #181a1f);
+  --bsb-card: var(--card, #1e2128);
+  --bsb-muted: var(--muted, #262a33);
+  --bsb-secondary: var(--secondary, #232730);
+  --bsb-border: var(--border, rgba(255, 255, 255, 0.1));
+  --bsb-card-border: var(--card-border, var(--border, rgba(255, 255, 255, 0.1)));
+  --bsb-fg: var(--foreground, #e5e7eb);
+  --bsb-fg-muted: var(--muted-foreground, #9ca3af);
+  --bsb-primary: var(--primary, #3b82f6);
+  --bsb-primary-fg: var(--primary-foreground, #ffffff);
+  --bsb-accent: var(--accent, rgba(59, 130, 246, 0.16));
+  --bsb-accent-fg: var(--accent-foreground, var(--foreground, #e5e7eb));
+  --bsb-ring: var(--ring, #3b82f6);
+  --bsb-error: var(--error, #ef4444);
+  --bsb-success: #22c55e;
+  --bsb-warning: #f59e0b;
+  --bsb-info: #38bdf8;
+  --bsb-git-m: #e2b93d;
+  --bsb-git-a: #3fb950;
+  --bsb-git-d: #f85149;
+  --bsb-git-u: #fb923c;
+  --bsb-git-r: #60a5fa;
+  --bsb-git-untracked: #3fb950;
+  --bsb-font-sans: var(--font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif);
+  --bsb-font-mono: var(--editor-font-family, "Cascadia Code", "JetBrains Mono", Consolas, monospace);
+  --bsb-radius: 6px;
+  --bsb-radius-sm: 4px;
+}
+
+:root[data-theme="light"] {
+  --bsb-bg: var(--background, #ffffff);
+  --bsb-card: var(--card, #f8fafc);
+  --bsb-muted: var(--muted, #f1f5f9);
+  --bsb-secondary: var(--secondary, #e2e8f0);
+  --bsb-border: var(--border, rgba(15, 23, 42, 0.12));
+  --bsb-card-border: var(--card-border, var(--border, rgba(15, 23, 42, 0.12)));
+  --bsb-fg: var(--foreground, #0f172a);
+  --bsb-fg-muted: var(--muted-foreground, #64748b);
+  --bsb-primary: var(--primary, #2563eb);
+  --bsb-primary-fg: var(--primary-foreground, #ffffff);
+  --bsb-accent: var(--accent, rgba(37, 99, 235, 0.1));
+  --bsb-accent-fg: var(--accent-foreground, #0f172a);
+  --bsb-error: var(--error, #dc2626);
+  --bsb-success: #16a34a;
+  --bsb-warning: #d97706;
+  --bsb-info: #0284c7;
+  --bsb-git-m: #b45309;
+  --bsb-git-a: #15803d;
+  --bsb-git-d: #dc2626;
+  --bsb-git-u: #c2410c;
+  --bsb-git-r: #1d4ed8;
+  --bsb-git-untracked: #15803d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bsb-bg) !important;
+  color: var(--bsb-fg) !important;
+  font-family: var(--bsb-font-sans) !important;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+input,
+select,
+textarea {
+  background: var(--bsb-bg);
+  border: 1px solid var(--bsb-border);
+  border-radius: var(--bsb-radius-sm);
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--bsb-ring);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.32);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.55);
+}
+
+.bsb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--bsb-radius-sm);
+  border: 1px solid var(--bsb-border);
+  background: var(--bsb-card);
+  color: var(--bsb-fg);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.bsb-btn:hover:not(:disabled) {
+  background: var(--bsb-muted);
+}
+
+.bsb-btn-primary {
+  background: var(--bsb-primary);
+  border-color: var(--bsb-primary);
+  color: var(--bsb-primary-fg);
+}
+
+.bsb-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--bsb-primary);
+}
+
+.bsb-btn-danger {
+  border-color: color-mix(in srgb, var(--bsb-error) 55%, transparent);
+  color: var(--bsb-error);
+}
+
+.bsb-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bsb-error) 14%, transparent);
+}
+
+.bsb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--bsb-radius-sm);
+  color: var(--bsb-fg-muted);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.bsb-icon-btn:hover:not(:disabled) {
+  background: var(--bsb-muted);
+  color: var(--bsb-fg);
+}
+
+.bsb-icon-btn.active {
+  background: var(--bsb-accent);
+  color: var(--bsb-primary);
+}
+
+.bsb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bsb-muted);
+  color: var(--bsb-fg-muted);
+}
+
+.bsb-mono {
+  font-family: var(--bsb-font-mono);
+}
+
+.bsb-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

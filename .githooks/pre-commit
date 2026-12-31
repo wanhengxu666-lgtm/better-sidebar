@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+echo "[pre-commit] 运行架构不变量与 TypeScript 校验..."
+npm run check:invariants
+npm run typecheck

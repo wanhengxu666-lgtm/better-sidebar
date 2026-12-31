@@ -1,0 +1,27 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Better Sidebar",
+  "description": "Better Sidebar 全能开发侧边栏工作台（文件树、CodeMirror 6 编辑预览、Git 源码管理与只读多泳道提交图谱）",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": true
+  },
+  "ui_config": {
+    "display_name": "Better Sidebar",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Better Sidebar",
+        "hide_floating_composer": true
+      },
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_SIDEBAR",
+        "title": "Better Sidebar"
+      }
+    ]
+  }
+}

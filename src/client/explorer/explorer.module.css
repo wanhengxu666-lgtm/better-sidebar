@@ -1,0 +1,230 @@
+.explorerRoot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  user-select: none;
+}
+
+.explorerToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--bsb-border);
+  flex-shrink: 0;
+}
+
+.toolbarTitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bsb-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding-left: 2px;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.filterBar {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--bsb-border);
+  flex-shrink: 0;
+}
+
+.filterInput {
+  width: 100%;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.selectBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--bsb-accent);
+  border-bottom: 1px solid var(--bsb-border);
+  font-size: 12px;
+}
+
+.treeScroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  padding-right: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  position: relative;
+}
+
+.treeRow:hover {
+  background: var(--bsb-muted);
+}
+
+.treeRowSelected {
+  background: var(--bsb-accent);
+}
+
+.treeRowIgnored {
+  opacity: 0.56;
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gitM {
+  color: var(--bsb-git-m);
+}
+.gitA,
+.gitUntracked {
+  color: var(--bsb-git-a);
+}
+.gitD {
+  color: var(--bsb-git-d);
+}
+.gitU {
+  color: var(--bsb-git-u);
+}
+.gitR {
+  color: var(--bsb-git-r);
+}
+
+.gitCode {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--bsb-font-mono);
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rowHoverActions {
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.treeRow:hover .rowHoverActions {
+  display: inline-flex;
+}
+
+.uploadOverlay {
+  position: absolute;
+  inset: 4px;
+  background: color-mix(in srgb, var(--bsb-primary) 18%, var(--bsb-bg));
+  border: 2px dashed var(--bsb-primary);
+  border-radius: var(--bsb-radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  z-index: 30;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Search View */
+.searchRoot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.searchHeader {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--bsb-border);
+  background: var(--bsb-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.searchResults {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.searchFileGroup {
+  border: 1px solid var(--bsb-border);
+  border-radius: var(--bsb-radius-sm);
+  overflow: hidden;
+  background: var(--bsb-card);
+}
+
+.searchFileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--bsb-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.searchMatchRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  font-family: var(--bsb-font-mono);
+  font-size: 12px;
+  text-align: left;
+  border-top: 1px solid color-mix(in srgb, var(--bsb-border) 50%, transparent);
+}
+
+.searchMatchRow:hover {
+  background: var(--bsb-accent);
+}
+
+.searchLineNum {
+  color: var(--bsb-fg-muted);
+  min-width: 34px;
+  text-align: right;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.searchHighlight {
+  background: color-mix(in srgb, var(--bsb-warning) 35%, transparent);
+  color: var(--bsb-fg);
+  border-radius: 2px;
+  padding: 0 1px;
+}
