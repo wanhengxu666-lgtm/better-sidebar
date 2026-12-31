@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -150,5 +150,34 @@ describe('host HTTP + WebSocket integration', () => {
       ws.on('error', reject);
     });
     expect(JSON.parse(pong).type).toBe('pong');
+  });
+
+  it('returns 404 for missing static assets and applies immutable cache only to hashed assets', async () => {
+    mkdirSync(join(publicDir, 'assets'), { recursive: true });
+    writeFileSync(join(publicDir, 'assets', 'app-AbCd1234.js'), 'console.log("hashed");', 'utf-8');
+    writeFileSync(join(publicDir, 'assets', 'app-bundle.js'), 'console.log("plain");', 'utf-8');
+
+    // Missing static assets must never fall back to index.html
+    for (const missingPath of ['/assets/missing.js', '/missing.css', '/fonts/test.woff2']) {
+      const resp = await fetch(`${baseUrl}${missingPath}`);
+      expect(resp.status).toBe(404);
+      expect(await resp.text()).not.toContain('<html>');
+    }
+
+    // SPA route without static extension still serves index.html with no-store
+    const spaResp = await fetch(`${baseUrl}/workbench/view`);
+    expect(spaResp.status).toBe(200);
+    expect(spaResp.headers.get('cache-control')).toBe('no-store');
+    expect(await spaResp.text()).toContain('ok');
+
+    // Content-hashed asset gets immutable cache; unhashed asset stays no-store
+    const hashedResp = await fetch(`${baseUrl}/assets/app-AbCd1234.js`);
+    expect(hashedResp.status).toBe(200);
+    expect(hashedResp.headers.get('content-type')).toContain('javascript');
+    expect(hashedResp.headers.get('cache-control')).toContain('immutable');
+
+    const plainResp = await fetch(`${baseUrl}/assets/app-bundle.js`);
+    expect(plainResp.status).toBe(200);
+    expect(plainResp.headers.get('cache-control')).toBe('no-store');
   });
 });

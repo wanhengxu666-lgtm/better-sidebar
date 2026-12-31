@@ -379,6 +379,57 @@ export function checkInvariants(rootDir = REPO_ROOT) {
     }
   }
 
+  // 11. Antigravity plugin:// protocol compatibility: single-file IIFE build + external diag overlay + static 404
+  const viteConfigPath = join(rootDir, 'vite.config.ts');
+  if (existsSync(viteConfigPath)) {
+    const viteContent = readFileSync(viteConfigPath, 'utf-8');
+    const missing = [];
+    if (!/\bbase\s*:\s*['"]\/['"]/.test(viteContent)) missing.push("base: '/'");
+    if (!/\bmodulePreload\s*:\s*false\b/.test(viteContent)) missing.push('modulePreload: false');
+    if (!/\bformat\s*:\s*['"]iife['"]/.test(viteContent)) missing.push("format: 'iife'");
+    if (!/\binlineDynamicImports\s*:\s*true\b/.test(viteContent))
+      missing.push('inlineDynamicImports: true');
+    if (missing.length > 0) {
+      add(
+        'sidecar-iife-build-config',
+        'vite.config.ts',
+        1,
+        `Antigravity UI Sidecar 在 plugin:// 协议下必须输出单文件经典 IIFE 脚本，vite.config.ts 缺少配置：${missing.join(', ')}。`,
+      );
+    }
+  }
+
+  const indexHtmlPath = join(rootDir, 'index.html');
+  if (existsSync(indexHtmlPath)) {
+    const htmlContent = readFileSync(indexHtmlPath, 'utf-8');
+    const rootIdx = htmlContent.indexOf('<div id="root"></div>');
+    const diagIdx = htmlContent.indexOf('id="bsb-diag"');
+    if (rootIdx < 0 || diagIdx < 0 || diagIdx < rootIdx) {
+      add(
+        'sidecar-diag-outside-root',
+        'index.html',
+        1,
+        'index.html 必须在 <div id="root"></div> 外部（之后）保留诊断浮层 #bsb-diag，防止 React 挂载期异常导致静默黑屏。',
+      );
+    }
+  }
+
+  const hostServerPath = join(rootDir, 'src', 'host', 'server.ts');
+  if (existsSync(hostServerPath)) {
+    const serverContent = readFileSync(hostServerPath, 'utf-8');
+    if (
+      /serveStatic\(\s*['"]\/index\.html['"]/.test(serverContent) &&
+      !/isStaticAssetPathname/.test(serverContent)
+    ) {
+      add(
+        'sidecar-static-404-guard',
+        'src/host/server.ts',
+        1,
+        'src/host/server.ts 在回退返回 /index.html 前必须通过 isStaticAssetPathname() 拦截静态资源路径，缺失的 JS/CSS/字体必须返回 404。',
+      );
+    }
+  }
+
   return violations;
 }
 

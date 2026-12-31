@@ -53,6 +53,35 @@ import { WsHub } from './ws-hub.js';
 
 const MAX_JSON_BODY_BYTES = 80 * 1024 * 1024; // 80 MiB (supports drag-drop batch uploads)
 
+const HASHED_ASSET_RE = /^assets\/.+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i;
+const STATIC_ASSET_EXTS = new Set([
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.css',
+  '.map',
+  '.woff',
+  '.woff2',
+  '.ttf',
+  '.otf',
+  '.eot',
+  '.svg',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.ico',
+  '.wasm',
+  '.json',
+]);
+
+function isStaticAssetPathname(pathname: string): boolean {
+  if (pathname.startsWith('/assets/')) return true;
+  const ext = extname(pathname).toLowerCase();
+  return Boolean(ext && ext !== '.html' && ext !== '.htm' && STATIC_ASSET_EXTS.has(ext));
+}
+
 export interface WorkbenchServerOptions {
   publicDir: string;
   dataDir?: string;
@@ -112,7 +141,7 @@ export function createWorkbenchContext(options: WorkbenchServerOptions): Workben
   const publicDir = resolve(options.publicDir);
   const version = options.version ?? '0.1.0';
 
-  const serveStatic = (pathname: string, res: ServerResponse): boolean => {
+  const serveStatic = (pathname: string, method: string, res: ServerResponse): boolean => {
     if (!existsSync(publicDir)) return false;
     const targetRel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
     const candidate = resolve(publicDir, targetRel);
@@ -127,13 +156,15 @@ export function createWorkbenchContext(options: WorkbenchServerOptions): Workben
       return false;
     }
     const ext = extname(candidate).toLowerCase();
-    const isHashedAsset = targetRel.startsWith('assets/');
+    const isHashedAsset = HASHED_ASSET_RE.test(targetRel.replace(/\\/g, '/'));
+    const body = readFileSync(candidate);
     res.writeHead(200, {
       'Content-Type': getMimeTypeForExt(ext),
+      'Content-Length': String(body.length),
       'Cache-Control': isHashedAsset ? 'public, max-age=31536000, immutable' : 'no-store',
       'X-Content-Type-Options': 'nosniff',
     });
-    res.end(readFileSync(candidate));
+    res.end(method === 'HEAD' ? undefined : body);
     return true;
   };
 
@@ -208,10 +239,12 @@ export function createWorkbenchContext(options: WorkbenchServerOptions): Workben
       return true;
     }
 
-    // Static assets & SPA index
+    // Static assets & SPA index (never fall back missing static assets to index.html)
     if (method === 'GET' || method === 'HEAD') {
-      if (serveStatic(pathname, res)) return true;
-      if (serveStatic('/index.html', res)) return true;
+      if (serveStatic(pathname, method, res)) return true;
+      const assetIdx = pathname.indexOf('/assets/');
+      if (assetIdx > 0 && serveStatic(pathname.slice(assetIdx), method, res)) return true;
+      if (!isStaticAssetPathname(pathname) && serveStatic('/index.html', method, res)) return true;
     }
 
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

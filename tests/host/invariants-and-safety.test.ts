@@ -103,10 +103,19 @@ describe('regression guards & safety invariants', () => {
       join(tmpDir, 'src', 'host', 'hooks', 'track-ai-edits.ts'),
       "const FILE_WRITE_TOOLS = new Set(['write_file']);\nconst dir = process.env.PLUGIN_DATA;\n",
     );
-    // 3. Real past mistake: duplicated STATIC_MIME table
+    // 3. Real past mistake: duplicated STATIC_MIME table & missing static-asset 404 guard
     writeFileSync(
       join(tmpDir, 'src', 'host', 'server.ts'),
-      'const STATIC_MIME = { ".html": "text/html" };\n',
+      'const STATIC_MIME = { ".html": "text/html" };\nif (serveStatic("/index.html", res)) return true;\n',
+    );
+    // 3b. Real past mistake: Vite ESM chunking + missing external #bsb-diag overlay
+    writeFileSync(
+      join(tmpDir, 'vite.config.ts'),
+      "export default { base: './', build: {} };\n",
+    );
+    writeFileSync(
+      join(tmpDir, 'index.html'),
+      '<html><body><div id="root"><div id="bsb-diag"></div></div></body></html>\n',
     );
     // 4. Real past mistake: deploy-local.mjs calling rmSync(targetPlugin) -> Windows EPERM
     writeFileSync(
@@ -163,6 +172,9 @@ describe('regression guards & safety invariants', () => {
     expect(ids.has('no-native-alert-confirm')).toBe(true);
     expect(ids.has('valid-host-css-tokens')).toBe(true);
     expect(ids.has('sidecar-sdk-external')).toBe(true);
+    expect(ids.has('sidecar-iife-build-config')).toBe(true);
+    expect(ids.has('sidecar-diag-outside-root')).toBe(true);
+    expect(ids.has('sidecar-static-404-guard')).toBe(true);
   });
 
   it('runs the bundled PostToolUse hook cleanly with empty stdout and valid JSONL', () => {

@@ -8,6 +8,107 @@
   </head>
   <body>
     <div id="root"></div>
+    <div
+      id="bsb-diag"
+      style="position:fixed;inset:0;z-index:99999;padding:16px;overflow:auto;background:var(--background,#181a1f);color:var(--foreground,#e5e7eb);font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.6"
+    >正在加载 Better Sidebar 工作台…</div>
+    <script>
+      (function () {
+        var logs = [];
+        var scriptState = 'loading';
+        var origConsoleError = console.error;
+        console.error = function () {
+          try {
+            var parts = [];
+            for (var i = 0; i < arguments.length; i++) {
+              var a = arguments[i];
+              parts.push(
+                a instanceof Error
+                  ? a.stack || a.message
+                  : typeof a === 'object'
+                    ? JSON.stringify(a)
+                    : String(a),
+              );
+            }
+            logs.push('[console.error] ' + parts.join(' ').slice(0, 600));
+          } catch (_) {}
+          return origConsoleError.apply(console, arguments);
+        };
+        function renderDiag(title) {
+          var diag = document.getElementById('bsb-diag');
+          if (!diag) return;
+          var root = document.getElementById('root');
+          var rect = root ? root.getBoundingClientRect() : null;
+          var cs = getComputedStyle(document.documentElement);
+          diag.style.display = 'block';
+          diag.textContent = '';
+          var h = document.createElement('div');
+          h.style.cssText = 'font-weight:600;margin-bottom:8px;color:#f87171';
+          h.textContent = title;
+          var pre = document.createElement('pre');
+          pre.style.cssText =
+            'white-space:pre-wrap;word-break:break-all;font-size:12px;margin:0;color:var(--foreground,#e5e7eb)';
+          pre.textContent =
+            'URL: ' +
+            location.href +
+            '\nOrigin: ' +
+            location.origin +
+            '\nScript: ' +
+            scriptState +
+            '\nSidecar API: ' +
+            (window.sidecar ? 'ready' : 'missing') +
+            '\nRoot: children=' +
+            (root ? root.children.length : -1) +
+            ', textLen=' +
+            (root ? (root.textContent || '').trim().length : -1) +
+            ', rect=' +
+            (rect ? Math.round(rect.width) + 'x' + Math.round(rect.height) : 'none') +
+            '\nTheme vars: --background=' +
+            cs.getPropertyValue('--background').trim() +
+            ', --foreground=' +
+            cs.getPropertyValue('--foreground').trim() +
+            (logs.length ? '\n\n' + logs.slice(-12).join('\n') : '');
+          diag.appendChild(h);
+          diag.appendChild(pre);
+        }
+        window.__bsbDiagSetScript = function (st) {
+          scriptState = st;
+          if (st === 'error') renderDiag('Better Sidebar 脚本加载失败');
+        };
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (e.target && e.target !== window) {
+              logs.push('[resource] ' + (e.target.src || e.target.href || e.target.tagName));
+            } else {
+              logs.push('[error] ' + (e.error && e.error.stack ? e.error.stack : e.message));
+            }
+            renderDiag('Better Sidebar 运行异常');
+          },
+          true,
+        );
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          logs.push('[rejection] ' + (r && r.stack ? r.stack : String(r)));
+          renderDiag('Better Sidebar 异步异常');
+        });
+        var ticks = 0;
+        var timer = setInterval(function () {
+          ticks++;
+          var root = document.getElementById('root');
+          var diag = document.getElementById('bsb-diag');
+          if (!root || !diag) return;
+          var hasUi = root.children.length > 0 && (root.textContent || '').trim().length > 0;
+          if (hasUi) {
+            diag.style.display = 'none';
+            if (ticks >= 20) clearInterval(timer);
+          } else if (ticks >= 16) {
+            renderDiag(logs.length ? 'Better Sidebar 渲染失败' : 'Better Sidebar 未挂载内容（超时）');
+            clearInterval(timer);
+          }
+        }, 200);
+      })();
+    </script>
     <script type="module" src="/src/client/main.tsx"></script>
   </body>
 </html>
